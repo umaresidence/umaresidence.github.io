@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uma Residence 3D</title>
+<meta name="description" content="Walk through Uma Residence in 3D, change colours and floors, and compare front elevations.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:title" content="Uma Residence 3D"><meta property="og:description" content="Walk through the home, change colours and floors, and compare front elevations."><meta property="og:image" content="https://umaresidence.github.io/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--ink:#22262a;--mute:#5d646b;--line:#d9d6d0;--pan:#fffffff2;--key:#a3126f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#bcd3e0;color:var(--ink);color-scheme:light;font:15px/1.45 "Hind Guntur",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#v{position:fixed;inset:0;touch-action:none}#v canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;background:#ece7de;z-index:9;text-align:center;padding:24px}#load h1{font-size:34px;line-height:1.1;margin:0}#load p{margin:0;color:var(--mute)}
+#load i{display:block;height:6px;background:#d3ccc0;border-radius:3px;overflow:hidden}#load i b{display:block;height:100%;width:8%;background:var(--key);transition:width .3s}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Guntur:wght@400;500;600;700&display=swap">
+</head><body>
+<div id="load"><h1>Uma Residence</h1><p id="lt">Building your home in 3D</p><i><b id="lb"></b></i></div>
+<div id="v" aria-label="3D view of the house"></div>
+<style>
+.top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;pointer-events:none;z-index:3}.top>*{pointer-events:auto}
+.name{background:var(--pan);border-radius:10px;padding:7px 14px;line-height:1.2}.name b{font-size:17px;display:block}.name span{font-size:13px;color:var(--mute)}
+.seg{display:flex;background:var(--pan);border-radius:10px;padding:4px;gap:2px}.seg button{min-height:40px;padding:0 14px;border-radius:7px;font-weight:500;white-space:nowrap}.seg [aria-pressed=true],.seg [aria-selected=true]{background:var(--ink);color:#fff}
+.sp{flex:1}
+#side{position:fixed;right:12px;top:74px;bottom:12px;width:336px;background:var(--pan);border-radius:14px;display:flex;flex-direction:column;z-index:3;overflow:hidden}
+#tabs{display:flex;border-bottom:1px solid var(--line)}#tabs button{flex:1;min-height:48px;font-weight:500;font-size:14px;color:var(--mute);border-bottom:3px solid transparent}#tabs [aria-selected=true]{color:var(--ink);border-color:var(--key)}
+#body{overflow-y:auto;padding:14px 16px 20px;flex:1;overscroll-behavior:contain}#body h2{font-size:20px;line-height:1.15;margin:0 0 2px}#body h3{font-size:15px;margin:18px 0 8px;font-weight:600}#body p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pics button{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;text-align:left}.pics img{display:block;width:100%;height:auto;aspect-ratio:150/96;object-fit:cover}.pics b{display:block;font-weight:500;font-size:14px;line-height:1.2;padding:7px 9px}.pics [aria-pressed=true]{border-color:var(--key)}
+details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}label.c small{display:block;font-size:13px;color:var(--mute)}
+.sch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sch button{border:2px solid var(--line);border-radius:10px;padding:6px;text-align:left;font-size:13px;background:#fff}.sch [aria-pressed=true]{border-color:var(--key)}.sch i{display:flex;height:26px;border-radius:5px;overflow:hidden;margin-bottom:4px}.sch i u{flex:1}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.sw button{height:44px;border-radius:9px;border:1px solid #0002;position:relative}.sw [aria-pressed=true]{outline:3px solid var(--key);outline-offset:1px}
+.fi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.fi button{font-size:13px;line-height:1.2;text-align:center}.fi i{display:block;height:58px;border-radius:9px;border:1px solid #0002;background-size:cover;margin-bottom:4px}.fi [aria-pressed=true] i{outline:3px solid var(--key);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chip{min-height:44px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:14px}.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.go{min-height:46px;padding:0 18px;border-radius:10px;background:var(--key);color:#fff;font-weight:600}.wide{width:100%}
+label.c{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-bottom:1px solid var(--line);font-size:15px}input[type=color]{width:56px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+select,input[type=text],textarea{width:100%;min-height:44px;font-size:16px;border:1px solid #b9b5ad;border-radius:9px;background:#fff;padding:8px 10px}textarea{height:90px;resize:vertical;user-select:text;-webkit-user-select:text}
+.sum{user-select:text;-webkit-user-select:text;font-size:14px}.sum div{padding:7px 0;border-bottom:1px solid var(--line)}.sum b{display:block}
+</style>
+<div class="top"><div class="name"><b>Uma Residence</b><span id="where">37'-0" × 55'-0" corner plot, Bengaluru</span></div><span class="sp"></span>
+<div class="seg" id="mode" role="group" aria-label="View"><button id="m-out" data-m="out" aria-pressed="true">Outside</button><button id="m-walk" data-m="walk" aria-pressed="false">Walk inside</button><button id="m-plan" data-m="plan" aria-pressed="false">Open plan</button></div>
+<div class="seg" id="tod" role="group" aria-label="Light"><button id="t-day" data-t="day" aria-pressed="true">Day</button><button id="t-eve" data-t="eve" aria-pressed="false">Evening</button><button id="t-night" data-t="night" aria-pressed="false">Night</button></div></div>
+<aside id="side"><button id="grab" aria-expanded="true">Colours and options</button><div id="tabs" role="tablist"><button id="tab-elev" data-t="elev" role="tab">Elevation</button><button id="tab-room" data-t="room" role="tab">Walls, floors</button><button id="tab-furn" data-t="furn" role="tab">Furniture</button><button id="tab-save" data-t="save" role="tab">Save, PDF</button></div><div id="body"></div></aside>
+<style>
+#grab{display:none}
+#low{position:fixed;left:12px;bottom:12px;right:360px;display:flex;gap:12px;align-items:flex-end;pointer-events:none;z-index:2}#low>*{pointer-events:auto}
+#map{width:148px;flex:none;background:var(--pan);border-radius:12px;padding:8px}#map svg{display:block;width:100%}#map text{font-size:22px;text-anchor:middle;pointer-events:none;fill:#22262a}#map [data-r]{cursor:pointer}
+#bar{display:flex;gap:8px;overflow-x:auto;background:var(--pan);border-radius:12px;padding:8px;scrollbar-width:thin}#bar button{flex:none}
+#hint{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#22262ae8;color:#fff;border-radius:9px;padding:9px 16px;font-size:15px;z-index:4;width:max-content;max-width:min(560px,calc(100vw - 24px));text-align:center;pointer-events:none;transition:opacity .4s}
+#joy{position:fixed;left:22px;bottom:96px;width:116px;height:116px;border-radius:50%;background:#ffffff66;border:2px solid #ffffffc0;z-index:3;touch-action:none}#joy i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0004}
+@media(max-width:900px){.name span{display:none}.name{padding:9px 12px}.name b{font-size:15px}.top{flex-wrap:wrap;gap:6px;top:8px;left:8px;right:8px}.sp{display:none}.seg{flex:1}.seg button{flex:1;padding:0 6px;font-size:14px}.name{flex:none}#tod{flex:1}#mode{order:3;flex-basis:100%}
+#side{left:0;right:0;top:auto;bottom:0;width:auto;height:46vh;border-radius:16px 16px 0 0;transition:height .25s}#side.shut{height:52px}#side.shut #tabs,#side.shut #body{display:none}#grab{display:block;min-height:52px;font-weight:600;border-bottom:1px solid var(--line)}#grab::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:#b7b2a9;margin:0 auto 4px}
+#low{left:8px;right:8px;bottom:60px}#map{display:none}.up #low,.up #joy{display:none}#hint{top:112px}#joy{bottom:134px}#tabs button{font-size:13px}}
+</style>
+<div id="low"><div id="map"></div><div id="bar"></div></div>
+<style>#make{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:12px;background:#ece7de;text-align:center;padding:24px}#make b{font-size:26px;line-height:1.15}#make p{margin:0;color:var(--mute);min-height:24px}#make i{display:block;width:min(320px,80vw);height:6px;border-radius:3px;background:#d3ccc0;overflow:hidden}#make u{display:block;height:100%;background:var(--key);transition:width .2s}</style>
+<div id="make" role="status" hidden><b>Making your PDF</b><p id="mt"></p><i><u id="mb"></u></i></div>
+<div id="joy" hidden aria-label="Move"><i></i></div><div id="hint" role="status" style="opacity:0"></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script>addEventListener('error',e=>{const t=document.getElementById('lt');if(t&&!window.ready)t.textContent='The 3D view could not start. Please reload, or try Chrome on another device.'},true)</script>
+<script type="module" src="app.js"></script>
+</body></html>
