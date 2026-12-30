@@ -89,7 +89,7 @@ const place=(g,x,y,z,a=0,s=1)=>g.clone().rotateZ(a).scale(s,s,s).translate(x,y,z
 const own={};export const tinted=[];
 // one copy of a Poly Haven model; indoors it carries saved light
 function model(parent,name,x,y,z,a=0,s=1,o={}){for(const{g,m}of MODELS[name]){const key=name+m.name+(o.out?'o':'')+(o.group||'');let mt=own[key];if(!mt){mt=own[key]=m.clone();mt.side=m.side;if(name==='chair.dining')mt.color.setRGB(4.2,3.7,3.2);if(name==='table.side-tall')mt.color.setRGB(2,1.8,1.6);if(/glass/.test(m.name)){mt.transparent=true;mt.opacity=.12;mt.depthWrite=false;mt.roughness=.05}if(/globe/.test(m.name)){mt.emissive=new THREE.Color('#ffe0ad');mt.emissiveIntensity=1.2;mt.userData={shade:1}}if(o.group){mt.userData={group:o.group};tinted.push(mt)}if(!o.out)lit(mt)}
-  const q=new THREE.Mesh(place(g,x,y,z,a,s),mt);q.castShadow=!mt.transparent;q.receiveShadow=true;Object.assign(q.userData,mt.userData);parent.add(q);if(!o.out&&!mt.transparent)baked.push(q)}}
+  const q=new THREE.Mesh(place(g,x,y,z,a,s),mt);q.castShadow=!mt.transparent;q.receiveShadow=true;Object.assign(q.userData,mt.userData);q.userData.it=IT;parent.add(q);if(!o.out&&!mt.transparent)baked.push(q)}}
 export const seg=(b,mat,ax,c0,c1,u0,z0,u1,z1)=>b.add(mat,ax==='x'?box(c0,u0,z0,c1,u1,z1):box(u0,c0,z0,u1,c1,z1));
 export const doors=[],fans=[],gates=[];
 export const shadeMat=M('#ffffff',.8);
@@ -152,15 +152,16 @@ export function build(root){
  const L=[[6,192],[318,192],[318,486],[104,486],[104,426],[144,426],[144,276],[6,276]],K=[[48,84],[176,84],[176,170],[112,170],[112,186],[48,186]];
  const cap=new THREE.Mesh(poly([[0,0],[246,0],[246,6],[58,6],[58,78],[180,78],[180,108],[246,108],[246,186],[324,186],[324,492],[288,492],[288,630],[0,630]],CE-.2,CE,[R4(4,492,196,624),R4(200,492,284,560),R4(200,564,284,624),R4(6,426,98,486),R4(6,285,138,417),R4(180,114,240,186),R4(4,84,44,186),R4(6,6,54,77.5),K,L]),M('#4a4644',.9));g.caps.add(cap);
  // furniture, one mesh for each material
- const F=new Batch(),woods=['#7b5233','#8a5f3c','#9a5f2c','#5d3d25','#a87a50','#8a5226'],Q=props();
+ const F=new Batch(),plain=F.add.bind(F);F.add=(m,...gs)=>{plain(m,...gs);for(const q of F.m.get(m).slice(-gs.length))q.setAttribute('it',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count).fill(IT),1));return F};IT=0;NAMES.length=1;
+ const woods=['#7b5233','#8a5f3c','#9a5f2c','#5d3d25','#a87a50','#8a5226'],Q=props();
  const matFor=(it,f,c)=>{if(it==='sofa'&&f!=='feet')return group.sofa;if(f==='cover')return group.bed;if(it==='rug'&&f==='field')return group.rug;if(it.startsWith('wardrobe')&&f==='doors'||(it==='desk'&&/^fronts/.test(f))||(it==='dresser'&&f==='drawer')||(it==='crockery'&&f==='doors'))return group.wardrobe;
   if(it==='kitchen_counter'&&/^cabinets/.test(f)||it==='kitchen_uppers')return group.kitchen;if(it==='kitchen_counter'&&f==='stone')return group.counter;if(woods.includes(c))return group.wood;
   if(f==='mirror'||f==='glass')return fx('#cddbe0',.06,.3);if(/^#c0c4c8|#6d7278|#b9bec3|#cdd2d6/.test(c))return fx(c,it==='fridge'?.4:.28,it==='fridge'?.3:.7);if(c==='#c9a45c'||c==='#e2b04a'||c==='#d9b56a')return gold;if(c==='#ffffff'&&/basin|wc/.test(it))return white;if(f==='shade')return glow;if(f==='tv')return fx('#0c0d0f',.08,.2);if(/^lamps/.test(f))return gold;if(it==='hob')return fx(f==='plate'?'#0d0e10':f==='burners'?'#2a2c2e':'#1d1e20',f==='plate'?.08:.4,.4);return fx(c,.6)};
  blocks.length=0;
  const MADE={bed_king:()=>bed(72,80,Q),bed_queen:()=>bed(62,78,Q),wc:()=>wc(Q),basin:()=>basin(Q),porch_basin:()=>porchBasin(Q),dining_table:()=>table(Q),fridge:()=>fridge(Q),washing_machine:()=>washer(Q),tv_unit:()=>tv(Q),sofa:()=>sofa(Q)};
  const SKIP=/^(side_table|coffee_table|nightstand|dining_chair|plant_pot)$/;
- const block=(x0,y0,x1,y1,z0,z1)=>blocks.push([x0,y0,x1,y1,z0,z1]);
- for(const[nm,it,[x,y,z],[dx,dy]]of PLACES){if(SKIP.test(it))continue;const m4=new THREE.Matrix4().set(dx,-dy,0,x,dy,dx,0,y,0,0,1,z,0,0,0,1);
+ const block=(x0,y0,x1,y1,z0,z1)=>{const q=[x0,y0,x1,y1,z0,z1];q.it=IT;blocks.push(q)};
+ for(const[nm,it,[x,y,z],[dx,dy]]of PLACES){if(SKIP.test(it))continue;as(MOVE[nm]);const m4=new THREE.Matrix4().set(dx,-dy,0,x,dy,dx,0,y,0,0,1,z,0,0,0,1);
   if(MADE[it])for(const[mat,g]of MADE[it]())F.add(mat,g.index?g.toNonIndexed().applyMatrix4(m4):g.applyMatrix4(m4));
   for(const[f,c,z0,z1,shapes]of ITEMS[it]){const mat=matFor(it,f,c);
    for(const sh of shapes){const p=sh[0];
@@ -168,22 +169,21 @@ export function build(root){
      else if(sh.length===1)g=/doors|drawer|fronts|pulls|handles|stone|cabinets|case|china|folded/.test(f)||p[5]>=1?soft(p[1],p[2],z0,p[3],p[4],z1,f==='stone'?.35:/china|folded/.test(f)?1:.22):box(p[1],p[2],z0,p[3],p[4],z1);
      else g=poly(R4(p[1],p[2],p[3],p[4]),z0,z1,sh.slice(1).filter(q=>q[0]==='r').map(q=>R4(q[1],q[2],q[3],q[4])));F.add(mat,g.applyMatrix4(m4))}
     if(!/rug|mirror|shower|uppers|hob/.test(it)&&z0<60&&p[0]==='r'){const q=[[p[1],p[2]],[p[3],p[4]]].map(([a,b])=>[a*dx-b*dy+x,a*dy+b*dx+y]);block(Math.min(q[0][0],q[1][0]),Math.min(q[0][1],q[1][1]),Math.max(q[0][0],q[1][0]),Math.max(q[0][1],q[1][1]),z+z0,z+z1)}}}}
- const pc=(L,x,y,z,a=0)=>{const m4=new THREE.Matrix4().makeRotationZ(a).setPosition(x,y,z);for(const[m,q]of L){const n=q.index?q.toNonIndexed():q;n.userData.uv=q.userData.uv;F.add(m,n.applyMatrix4(m4))}};pc(china(Q),116.25,174.5,18);
+ as();const pc=(L,x,y,z,a=0)=>{const m4=new THREE.Matrix4().makeRotationZ(a).setPosition(x,y,z);for(const[m,q]of L){const n=q.index?q.toNonIndexed():q;n.userData.uv=q.userData.uv;F.add(m,n.applyMatrix4(m4))}};pc(china(Q),116.25,174.5,18);
  const art=[0,1,2,3].map(k=>lit(new THREE.MeshStandardMaterial({map:print(k),roughness:.8})));
  for(const k of[6,53])pc(diya(Q,glow),180.25+k,127.25,43.5);pc(kalash(Q),209.75,122.75,94);
  // pieces from Poly Haven
  const P=Math.PI,g_=g.furniture,put=(n,x,y,z,a,s,o)=>model(g_,n,x,y,z,a,s,o);
- put('table.coffee-rect',243,356,18.5,0,1);block(232,333,254,380,18,34);
- put('table.side-tall',302,419,18);put('decor.vase-tall',302,419,48,0,1);block(294,411,310,427,18,48);put('table.side-tall',303,319,18);put('plant.table',303,319,48,.6,1.35);block(295,311,311,327,18,48);
- put('decor.vase-ceramic',240,345,33.8,0,.75);put('decor.vase-brass',246,350,33.8,0,.55);
- put('decor.vase-ceramic',155,330,39.6,0,1);put('plant.table',155,416,39.6,1.2,1.3);put('decor.vase-tall',157,340,39.6,0,.7);
- put('plant.floor-tall',164,470,18,.5,1.25);block(155,461,173,479,18,60);
- pc(frame(22,29,Q,art[0]),214,485.8,72);pc(frame(22,29,Q,art[1]),240,485.8,72);pc(frame(20,27,Q,art[2]),104.2,440,66,P/2);
+ as('Coffee table');put('table.coffee-rect',243,356,18.5,0,1);block(232,333,254,380,18,34);put('decor.vase-ceramic',240,345,33.8,0,.75);put('decor.vase-brass',246,350,33.8,0,.55);
+ as('Side table');put('table.side-tall',302,419,18);put('decor.vase-tall',302,419,48,0,1);block(294,411,310,427,18,48);as('Side table 2');put('table.side-tall',303,319,18);put('plant.table',303,319,48,.6,1.35);block(295,311,311,327,18,48);
+ as(MOVE.living_tv_unit);put('decor.vase-ceramic',155,330,39.6,0,1);put('plant.table',155,416,39.6,1.2,1.3);put('decor.vase-tall',157,340,39.6,0,.7);
+ as('Plant');put('plant.floor-tall',164,470,18,.5,1.25);block(155,461,173,479,18,60);
+ as();pc(frame(22,29,Q,art[0]),214,485.8,72);pc(frame(22,29,Q,art[1]),240,485.8,72);pc(frame(20,27,Q,art[2]),104.2,440,66,P/2);
  for(const[cx,cy,a]of[[62.5,248,P],[93.5,248,P]])0;
- for(const[x,y,a]of[[62,256,0],[94,256,0],[62,207,P],[94,207,P],[42,231.5,P/2],[114,231.5,-P/2]]){put('chair.dining',x,y,18,a,.97);block(x-8,y-8,x+8,y+8,18,55)}
- put('decor.vase-tall',78,231,48,0,1);put('light.pendant-modern',78,231.5,94,0,1.15);
- for(const[x,y,a,s]of[[52,613,0,.88],[153,613,0,.88],[16,321,P/2,.86],[16,405,P/2,.8]]){put('table.side-low',x,y,18,a,s);block(x-9,y-9,x+9,y+9,18,36);for(const[m,q]of bedLamp(x,y,18+21.6*s,Q))F.add(m,q.toNonIndexed())}
- pc(frame(17,23,Q,art[2]),6.2,331,66,P/2);pc(frame(17,23,Q,art[0]),6.2,309,66,P/2);pc(frame(24,32,Q,art[1]),60,285.2,70,P);pc([cup(Q,0,0,0),cup(Q,5,1,0)],96,100,51.6);
+ let nc=0;for(const[x,y,a]of[[62,256,0],[94,256,0],[62,207,P],[94,207,P],[42,231.5,P/2],[114,231.5,-P/2]]){as('Dining chair '+(++nc));put('chair.dining',x,y,18,a,.97);block(x-8,y-8,x+8,y+8,18,55)}
+ as(MOVE.dining_table);put('decor.vase-tall',78,231,48,0,1);as();put('light.pendant-modern',78,231.5,94,0,1.15);
+ let nb=0;for(const[x,y,a,s]of[[52,613,0,.88],[153,613,0,.88],[16,321,P/2,.86],[16,405,P/2,.8]]){as('Bedside table '+(++nb));put('table.side-low',x,y,18,a,s);block(x-9,y-9,x+9,y+9,18,36);for(const[m,q]of bedLamp(x,y,18+21.6*s,Q))F.add(m,q.toNonIndexed())}
+ as();pc(frame(17,23,Q,art[2]),6.2,331,66,P/2);pc(frame(17,23,Q,art[0]),6.2,309,66,P/2);pc(frame(24,32,Q,art[1]),60,285.2,70,P);pc([cup(Q,0,0,0),cup(Q,5,1,0)],96,100,51.6);
  for(const[x,y,z,s,n]of[[259,140,0,1.15,'plant.floor-tall'],[338,212,0,1.2,'plant.floor-tall'],[372,300,0,1.3,'plant.floor-02'],[232,18,0,1,'plant.floor-tall']]){put(n,x,y,z,x,s,{out:1});block(x-8,y-8,x+8,y+8,z,z+40)}
  keepLight(g.furniture,F,15);
  // ceiling fans
@@ -194,6 +194,22 @@ export function build(root){
  site(g.site);return g}
 export const fanMat=M('#f7ead2',.5,0,{emissive:'#ffe2b8',emissiveIntensity:0});
 export const blocks=[];
+// ---------- pieces that can be moved. Each point remembers its piece while the furniture is merged; split() then makes one group for each piece.
+let IT=0;const NAMES=[''];const as=n=>{if(!n){IT=0;return}IT=NAMES.indexOf(n);if(IT<0)IT=NAMES.push(n)-1};
+const MOVE={living_rug:'Rug',living_sofa_back:'Sofa',living_sofa_side:'Sofa 2',living_tv_unit:'TV unit',dining_table:'Dining table',bed1_bed:'Bed 1',bed2_bed:'Bed 2',bed1_wardrobe:'Wardrobe 1',bed2_wardrobe:'Wardrobe 2',dress_wardrobe:'Dressing wardrobe',dress_shelves:'Shelves',bed1_desk:'Desk',bed2_dresser:'Dresser',kitchen_fridge:'Fridge',utility_washing_machine:'Washing machine'};
+export const items=new Map();   // name -> {g, x, y, foot, box, blocks, meshes}
+export function split(G){const by=new Map(),put=(k,m)=>(by.get(k)||by.set(k,[]).get(k)).push(m);
+ for(const m of[...G.children]){const a=m.geometry?.attributes.it;if(!a){if(m.userData.it)put(m.userData.it,m);continue}
+  const g=m.geometry,n=g.index?g.index.count:a.count,at=i=>g.index?g.index.getX(i):i,L=new Map();for(let i=0;i<n;i+=3){const k=a.getX(at(i));(L.get(k)||L.set(k,[]).get(k)).push(at(i),at(i+1),at(i+2))}
+  G.remove(m);for(const[k,ix]of L){const map=new Map(),old=[],I=ix.map(v=>{let j=map.get(v);if(j===undefined){j=old.length;map.set(v,j);old.push(v)}return j}),q=new THREE.BufferGeometry();for(const nm in g.attributes)if(nm!=='it'){const s=g.attributes[nm],z=s.itemSize,A=new s.array.constructor(old.length*z);old.forEach((v,j)=>{for(let c=0;c<z;c++)A[j*z+c]=s.array[v*z+c]});q.setAttribute(nm,new THREE.BufferAttribute(A,z,s.normalized))}q.setIndex(I);const o=new THREE.Mesh(q,m.material);o.castShadow=m.castShadow;o.receiveShadow=m.receiveShadow;Object.assign(o.userData,m.userData);G.add(o);if(k)put(k,o)}}
+ for(const[k,ms]of by){const g=new THREE.Group(),B=new THREE.Box3();for(const m of ms){m.geometry.computeBoundingBox();B.union(m.geometry.boundingBox)}const bl=blocks.filter(q=>q.it===k).map(q=>({q,o:[...q]}));
+  const f=bl.length?[Math.min(...bl.map(b=>b.o[0])),Math.min(...bl.map(b=>b.o[1])),Math.max(...bl.map(b=>b.o[2])),Math.max(...bl.map(b=>b.o[3]))]:[B.min.x,B.min.y,B.max.x,B.max.y],x=(f[0]+f[2])/2,y=(f[1]+f[3])/2;
+  for(const m of ms){m.geometry.translate(-x,-y,0);g.add(m)}g.position.set(x,y,0);G.add(g);const n=NAMES[k];g.userData.item=n;g.name=n;items.set(n,{n,g,x,y,foot:f.map((v,i)=>v-(i%2?y:x)),z0:B.min.z,z1:B.max.z,blocks:bl,meshes:ms,out:0});const it=items.get(n);it.out=outside(it,x,y,0)}}
+const FREE=()=>Object.values(ROOMS).filter(r=>!r.z).flatMap(r=>r.ce);
+// how much of a piece would stand in a wall
+export function outside(it,x,y,deg){const[a,b,c,d]=it.foot,R=FREE(),t=deg*Math.PI/180,C=Math.cos(t),N=Math.sin(t),e=1.2,nx=Math.max(2,Math.ceil((c-a)/7)),ny=Math.max(2,Math.ceil((d-b)/7));let o=0;for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const u=a+e+(c-a-2*e)*i/nx,v=b+e+(d-b-2*e)*j/ny,X=x+u*C-v*N,Y=y+u*N+v*C;if(!R.some(r=>X>=r[0]-.1&&X<=r[2]+.1&&Y>=r[1]-.1&&Y<=r[3]+.1))o++}return o}
+// put a piece somewhere, and let people walk around it there
+export function setItem(n,p){const it=items.get(n),[x,y,deg]=p||[it.x,it.y,0],t=deg*Math.PI/180,C=Math.cos(t),N=Math.sin(t);it.g.position.set(x,y,0);it.g.rotation.z=t;for(const{q,o}of it.blocks){const X=[],Y=[];for(const[a,b]of[[o[0],o[1]],[o[2],o[1]],[o[2],o[3]],[o[0],o[3]]]){const u=a-it.x,v=b-it.y;X.push(x+u*C-v*N);Y.push(y+u*N+v*C)}q[0]=Math.min(...X);q[1]=Math.min(...Y);q[2]=Math.max(...X);q[3]=Math.max(...Y)}}
 export const PLOT=[[-18,0],[426,0],[426,216],[306,660],[-18,660]],INN=[[-14,6],[420,6],[420,215.2],[301.4,654],[-14,654]];
 function site(g){const ctx=new THREE.Group(),arn=new THREE.Group();ctx.name='context';arn.name='around';ctx.add(arn);g.add(ctx);const b=new Batch(),far=new Batch(),near=new Batch(),dk=fo('#33383c',.4,.6);
  b.add(finish('paver','#ffffff',false),poly(PLOT,-6,0));

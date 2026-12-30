@@ -26,7 +26,7 @@ export function pack(faces){const P=[];for(const m of faces){const g=m.geometry,
  const tryAt=k=>{let x=2,y=2,row=0;const S=[...P].sort((p,q)=>q.h-p.h);for(const r of S){const w=Math.max(5,Math.ceil(r.w*k)),h=Math.max(5,Math.ceil(r.h*k));if(x+w+4>ATLAS){x=2;y+=row+4;row=0}if(y+h+3>ATLAS)return false;Object.assign(r,{x,y,W:w,H:h});x+=w+4;row=Math.max(row,h)}return true};
  let k=3;while(!tryAt(k))k*=.985;
  for(const r of P){const p=r.m.geometry.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){u[2*i]=(r.x+.5+(r.at(i,r.ax[0])-r.a[0])/r.w*(r.W-1))/ATLAS;u[2*i+1]=(r.y+.5+(r.at(i,r.ax[1])-r.a[1])/r.h*(r.H-1))/ATLAS}r.m.geometry.setAttribute('luv',new THREE.BufferAttribute(u,2))}
- return P.map(r=>[r.x,r.y,r.W,r.H])}
+ return P.map(r=>Object.assign([r.x,r.y,r.W,r.H],{ax:r.ax,a:r.a,w:r.w,h:r.h,c:r.at(0,3-r.ax[0]-r.ax[1])}))}
 // split long triangles, so that light can change across them, then share equal points
 export function finer(g,max){const N=Object.keys(g.attributes),sz=N.map(n=>g.attributes[n].itemSize);let T=[];const idx=g.index,ct=(idx||g.attributes.position).count;const V=i=>N.map((n,k)=>Array.from(g.attributes[n].array.subarray(i*sz[k],(i+1)*sz[k])));for(let i=0;i<ct;i+=3)T.push([0,1,2].map(j=>V(idx?idx.getX(i+j):i+j)));const pi=N.indexOf('position');
  const D=(a,b)=>Math.hypot(a[pi][0]-b[pi][0],a[pi][1]-b[pi][1],a[pi][2]-b[pi][2]),mid=(a,b)=>a.map((v,k)=>v.map((q,j)=>(q+b[k][j])/2));const O=[];while(T.length){const t=T.pop(),l=[D(t[0],t[1]),D(t[1],t[2]),D(t[2],t[0])],m=Math.max(...l);if(m<=max){O.push(t);continue}const e=l.indexOf(m),a=t[e],b=t[(e+1)%3],c=t[(e+2)%3],q=mid(a,b);T.push([a,q,c],[q,b,c])}
