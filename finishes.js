@@ -1,5 +1,6 @@
 // Finishes: every pattern is drawn on a canvas, so the page needs no image files.
 import * as THREE from 'three';
+import {lit} from './light.js';
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const S=512;
 const fill=(c,k)=>{c.fillStyle=k;c.fillRect(0,0,S,S)};
@@ -26,7 +27,7 @@ export const F={
  brick:[4,.9,2,(c,R)=>{fill(c,'#bdbdbd');for(let j=0;j<16;j++)for(let i=-1;i<6;i++){const v=205+R()*50;c.fillStyle=shade(v);c.fillRect(i*102.4+(j%2?51:0)+2,j*32+2,98,28)}grain(c,R,9000,.12,2)},'Exposed brick'],
  stone:[4,.95,3,(c,R)=>{fill(c,'#6b6b6b');for(let j=0;j<16;j++){let x=-R()*80;while(x<S){const w=50+R()*110;c.fillStyle=shade(170+R()*85);c.fillRect(x+1.5,j*32+1.5,Math.min(w,S-x)-3,29);x+=w}}grain(c,R,14000,.18,3)},'Stone cladding'],
  tile:[2,.18,1.2,(c,R)=>{fill(c,'#fff');grain(c,R,2500,.03,3);grid(c,1,2,'#c9c9c9',4)},'Large tiles'],
- subway:[2,.15,2,(c,R)=>{for(let j=0;j<8;j++)for(let i=-1;i<4;i++){c.fillStyle=shade(243+R()*12);c.fillRect(i*170.7+(j%2?85:0),j*64,170,64)}grid(c,3,8,'#bdbdbd',4,.5)},'Subway tiles'],
+ subway:[2,.3,.35,(c,R)=>{for(let j=0;j<8;j++)for(let i=-1;i<4;i++){c.fillStyle=shade(243+R()*12);c.fillRect(i*170.7+(j%2?85:0),j*64,170,64)}grid(c,3,8,'#bdbdbd',4,.5)},'Subway tiles'],
  marblew:[5,.15,0,marble('#fff','#8f8f8f',16,3,0),'Marble'],
  // floors (own colours)
  ivory:[4,.16,.4,marble('#ece3d0','#c9b894',9,2,2,'#cfc3a8'),'Ivory vitrified'],
@@ -50,8 +51,8 @@ export const F={
  leafy:[1.6,.95,0,(c,R)=>{fill(c,'#c9c9c9');for(let i=0;i<2600;i++){const v=90+R()*165;c.fillStyle=shade(v,.8);c.save();c.translate(R()*S,R()*S);c.rotate(R()*7);c.beginPath();c.ellipse(0,0,13,6,0,0,7);c.fill();c.restore()}},'Leaves'],
  rooft:[2,.8,8,(c,R)=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*128,y=j*128;const g=c.createLinearGradient(x,0,x+128,0);const k=.85+R()*.15;g.addColorStop(0,shade(90*k));g.addColorStop(.3,shade(250*k));g.addColorStop(.6,shade(225*k));g.addColorStop(1,shade(90*k));c.fillStyle=g;c.fillRect(x,y,128,128);c.fillStyle='rgba(0,0,0,.45)';c.fillRect(x,y,128,12)}},'Clay roof tile'],
  paver:[4,.9,3,(c,R)=>{fill(c,'#8f8b84');for(let j=0;j<8;j++)for(let i=-1;i<5;i++){c.fillStyle=`hsl(35,${6+R()*8}%,${60+R()*12}%)`;c.fillRect(i*128+(j%2?64:0)+2,j*64+2,124,60)}grain(c,R,8000,.1,2)},'Pavers'],
- road:[8,.95,1,(c,R)=>{fill(c,'#55585b');grain(c,R,20000,.25,3)},'Road'],
- grass:[10,1,1,(c,R)=>{fill(c,'#75875a');for(let i=0;i<14000;i++){c.fillStyle=`hsla(${76+R()*22},${20+R()*16}%,${32+R()*22}%,.6)`;c.fillRect(R()*S,R()*S,2,4)}},'Grass'],
+ road:[14,.97,1.2,(c,R)=>{fill(c,'#6a6b6b');for(let i=0;i<46;i++){const v=R()<.5?84:124;c.fillStyle=shade(v,.10);c.beginPath();c.ellipse(R()*S,R()*S,30+R()*90,20+R()*60,R()*3,0,7);c.fill()}grain(c,R,60000,.34,1.6);c.strokeStyle='rgba(35,35,36,.5)';for(let i=0;i<5;i++){let x=R()*S,y=R()*S,a=R()*6;c.lineWidth=.8+R();c.beginPath();c.moveTo(x,y);for(let j=0;j<16;j++){a+=(R()-.5)*1.1;x+=Math.cos(a)*9;y+=Math.sin(a)*9;c.lineTo(x,y)}c.stroke()}},'Road'],
+ grass:[13,1,2,(c,R)=>{fill(c,'#6f7148');for(let i=0;i<60;i++){c.fillStyle=R()<.4?'rgba(150,126,88,.28)':'rgba(84,104,52,.25)';c.beginPath();c.ellipse(R()*S,R()*S,16+R()*70,10+R()*40,R()*3,0,7);c.fill()}for(let i=0;i<26000;i++){c.strokeStyle=`hsla(${62+R()*34},${24+R()*24}%,${20+R()*32}%,.6)`;c.lineWidth=.7+R();const x=R()*S,y=R()*S;c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*7,y-2-R()*6);c.stroke()}},'Grass'],
  cloth:[1.2,.95,1.5,(c,R)=>{fill(c,'#f4f4f4');for(let i=0;i<S;i+=4){c.fillStyle=`rgba(0,0,0,${.04+R()*.08})`;c.fillRect(i,0,2,S);c.fillRect(0,i,S,2)}},'Cloth'],
  flute:[1,.6,3,(c)=>{for(let i=0;i<4;i++){const x=i*128,g=c.createLinearGradient(x,0,x+128,0);g.addColorStop(0,'#4a4a4a');g.addColorStop(.12,'#a8a8a8');g.addColorStop(.45,'#ffffff');g.addColorStop(.8,'#c4c4c4');g.addColorStop(.97,'#6a6a6a');g.addColorStop(1,'#4a4a4a');c.fillStyle=g;c.fillRect(x,0,128,S)}},'Fluted panel'],
  slab:[8,.22,.3,(c,R)=>{fill(c,'#dcdcdc');for(let i=0;i<60;i++){c.fillStyle=`rgba(255,255,255,${R()*.09})`;c.beginPath();c.ellipse(R()*S,R()*S,40+R()*90,14+R()*30,R()*3,0,7);c.fill()}veins(c,R,13,'#ffffff',2.4);veins(c,R,9,'#a2a2a2',1.6);grid(c,2,1,'#7d7d7d',2)},'Large porcelain slab'],
@@ -63,14 +64,25 @@ export const F={
 };
 export const WALLF=['paint','plaster','panel','stripe','geo','leaf','brick','stone','tile','subway','marblew'];
 export const FLOORF=['ivory','white','beige','blackg','greyg','kota','oak','walnut','greyw','herring','terrazzo','checker','athangudi','terra','matt'];
+// photographed materials (Poly Haven, CC0): feet across one picture, shine, relief
+const PH={oak:[5,.62,.7],walnut:[5,.7,.8],greyw:[5,.72,.8],herring:[3.6,.6,.7],paint:[7,1.15,.35],plaster:[4,1.1,1.6],brick:[3.4,1,1.3],stone:[5,1,1],panel:[2,.8,.6],wood:[3.5,.85,.8],grain:[3.5,.62,.5],hwood:[4,.8,.8],board:[4.5,1,1.2],conc:[8,1,.6],cloth:[1.6,1.1,1],velvet:[2,1,.9],wool:[2.2,1.1,1.2]};
+const pic={};
+export async function loadPhotos(){await Promise.all(Object.keys(PH).flatMap(k=>['c','n','r'].map(async t=>{const i=new Image();i.src=`assets/tex/${k}~${t}.webp`;await i.decode();pic[k+t]=i})))}
+const ptx={};function photo(k,t){const q=k+'~'+t;if(ptx[q])return ptx[q];const x=new THREE.CanvasTexture(t==='c'?canvas(k):pic[k+t]);x.wrapS=x.wrapT=THREE.RepeatWrapping;x.repeat.set(1/PH[k][0],1/PH[k][0]);x.anisotropy=aniso;if(t==='c')x.colorSpace=THREE.SRGBColorSpace;return ptx[q]=x}
+// give any material the look of a photographed one
+export function look(m,k,rough=1){m.map=photo(k,'c');m.normalMap=photo(k,'n');m.normalScale.setScalar(PH[k][2]);m.roughnessMap=photo(k,'r');m.roughness=PH[k][1]*rough;return m}
 const cv={},tx={};
-export function canvas(f){if(cv[f])return cv[f];const e=document.createElement('canvas');e.width=e.height=S;F[f][3](e.getContext('2d'),rng(f.length*977+f.charCodeAt(0)*31+f.charCodeAt(1)));return cv[f]=e}
+export function canvas(f){if(cv[f])return cv[f];const e=document.createElement('canvas');e.width=e.height=S;
+ if(PH[f]){const c=e.getContext('2d');c.drawImage(pic[f+'c'],0,0,S,S);if(f==='panel'){for(let i=0;i<8;i++){const x=i*S/8,g=c.createLinearGradient(x,0,x+S/8,0);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.1,'rgba(0,0,0,.8)');g.addColorStop(.16,'rgba(0,0,0,.12)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.92,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=g;c.fillRect(x,0,S/8,S)}}
+  if(f==='hwood'){for(let j=0;j<8;j++){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,j*S/8,S,2.5);c.fillStyle=`rgba(0,0,0,${(j*37%5)*.022})`;c.fillRect(0,j*S/8,S,S/8)}}return cv[f]=e}F[f][3](e.getContext('2d'),rng(f.length*977+f.charCodeAt(0)*31+f.charCodeAt(1)));return cv[f]=e}
 let aniso=4;export const setAniso=n=>aniso=n;
 export function texture(f,srgb=true){const k=f+srgb;if(tx[k])return tx[k];const t=new THREE.CanvasTexture(canvas(f));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/F[f][0],1/F[f][0]);t.anisotropy=aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return tx[k]=t}
-let ao;function aoTex(){if(ao)return ao;const e=document.createElement('canvas');e.width=e.height=256;const c=e.getContext('2d'),im=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const q=t=>1-.42*Math.exp(-t/11);const v=255*q(x)*q(255-x)*q(y)*q(255-y);im.data.set([v,v,v,255],(y*256+x)*4)}c.putImageData(im,0,0);ao=new THREE.CanvasTexture(e);ao.channel=1;return ao}
 const mats={};
 export function finish(f,color='#ffffff',useAo=true){const k=f+color+useAo;if(mats[k])return mats[k];const[,r,b]=F[f];
- const m=new THREE.MeshStandardMaterial({map:texture(f),color,roughness:r,metalness:0});if(b){m.bumpMap=texture(f,false);m.bumpScale=b}if(useAo){m.aoMap=aoTex();m.aoMapIntensity=1}return mats[k]=m}
+ const m=new THREE.MeshStandardMaterial({color,roughness:r,metalness:0});if(PH[f])look(m,f);else{m.map=texture(f);if(b){m.bumpMap=texture(f,false);m.bumpScale=b}if(r<.3){m.roughnessMap=smudge();m.roughness=r*1.7}}
+ if(useAo)lit(m,'face');return mats[k]=m}
+// polished stone is never evenly shiny
+let sm;function smudge(){if(sm)return sm;const e=document.createElement('canvas');e.width=e.height=256;const c=e.getContext('2d'),R=rng(5);c.fillStyle='#999';c.fillRect(0,0,256,256);for(let i=0;i<260;i++){const v=R()<.5?110:215,x=R()*256,y=R()*256,r=12+R()*46;for(const ox of[0,256,-256])for(const oy of[0,256,-256]){const g=c.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);g.addColorStop(0,`rgba(${v},${v},${v},.06)`);g.addColorStop(1,`rgba(${v},${v},${v},0)`);c.fillStyle=g;c.fillRect(x+ox-r,y+oy-r,2*r,2*r)}}sm=new THREE.CanvasTexture(e);sm.wrapS=sm.wrapT=THREE.RepeatWrapping;sm.repeat.set(1/9,1/9);return sm}
 export function thumb(f,color){const e=document.createElement('canvas');e.width=e.height=96;const c=e.getContext('2d');c.drawImage(canvas(f),0,0,S,S,0,0,96,96);if(color){c.globalCompositeOperation='multiply';c.fillStyle=color;c.fillRect(0,0,96,96)}return e.toDataURL('image/jpeg',.8)}
 
 // laser-cut screen: black parts of the pattern are open
@@ -78,3 +90,4 @@ let cutT;export function cutMask(){if(cutT)return cutT;const e=document.createEl
  c.fillStyle='#000';c.fillRect(0,0,256,256);c.strokeStyle='#fff';c.lineWidth=15;c.lineJoin='round';for(const[x,y]of[[0,0],[256,0],[0,256],[256,256],[128,128]]){for(const r of[100,46]){c.beginPath();for(let i=0;i<9;i++){const a=i*Math.PI/4+Math.PI/8;c[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}c.stroke()}for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;c.beginPath();c.moveTo(x+46*Math.cos(a),y+46*Math.sin(a));c.lineTo(x+100*Math.cos(a),y+100*Math.sin(a));c.stroke()}}
  cutT=new THREE.CanvasTexture(e);cutT.wrapS=cutT.wrapT=THREE.RepeatWrapping;cutT.repeat.set(1/1.6,1/1.6);cutT.anisotropy=aniso;return cutT}
 let washT;export function washTex(){if(washT)return washT;const e=document.createElement('canvas');e.width=64;e.height=128;const c=e.getContext('2d'),im=c.createImageData(64,128);for(let y=0;y<128;y++)for(let x=0;x<64;x++){const v=255*Math.pow(1-y/127,2.2)*Math.min(1,Math.min(x,63-x)/7);im.data.set([v,v,v,255],(y*64+x)*4)}c.putImageData(im,0,0);washT=new THREE.CanvasTexture(e);return washT}
+await loadPhotos();   // other files draw with these as soon as they load

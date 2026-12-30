@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 // texture coordinates in feet, from the side each triangle faces
-export function boxUV(g){if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
+export function boxUV(g){if(g.userData.uv)return g;if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
  const p=g.attributes.position,n=g.attributes.normal,u=new Float32Array(p.count*2);
  for(let i=0;i<p.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i)),x=p.getX(i)/12,y=p.getY(i)/12,z=p.getZ(i)/12;
   if(c>=a&&c>=b){u[2*i]=x;u[2*i+1]=y}else if(a>=b){u[2*i]=y;u[2*i+1]=z}else{u[2*i]=x;u[2*i+1]=z}}

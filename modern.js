@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {box,cyl,Batch} from './geo.js';
 import {finish,cutMask,washTex} from './finishes.js';
-import {outer,glass,led,glow,compoundMat,shadeMat,setEdge,setCorner,seg,poly,arc,roundL,plants,fluff,LSHAPE} from './house.js';
+import {foliage} from './street.js';
+import {outer,glass,led,glow,compoundMat,shadeMat,setEdge,setCorner,seg,poly,arc,roundL,LSHAPE} from './house.js';
 const E=(n,d,main,second,accent,sch,gate,parts)=>({n,d,main,second,accent,sch,gate,parts,modern:true});
 export const MODERN={
 portal:E('Luxe portal','Full-height white portal, dark slabs, walnut fluting and light lines','paint','slab','flute',[['White and walnut','#f3f1ec','#4a4d52','#7a4e30','#1f2124'],['Ivory and bronze','#ece3d2','#5b4a3c','#8a6239','#2b2420'],['Pearl and oak','#e4e5e3','#6b7176','#b08452','#2c2f33'],['White and graphite','#f5f5f3','#33363b','#5a5e63','#17191b'],['Sand and teak','#e3d5bd','#6d5a47','#9a5f33','#33281f'],['White and forest','#f2f1ea','#33463f','#8a5b38','#1c2421']],'slat',
@@ -73,20 +74,20 @@ export function modern(root,key,b,c,parapet,RUNS,col){
   parapet(b,'fless',c,[['y',0,1,248,324]]);f(cut,B(248,-.6,153,324,-.2,188));f(met,B(248,-1,187.5,324,0,189),B(248,-1,152,324,0,153.5));
   clad(c.second,-2,0,96,152,1.6);clad(c.second,54,152,84,243,1.6);slot(90,158,150,238);jamb();fins(met,104,162,72,132,4.6);roofPlate(c.main,44,166,96,243,7);f(led,B(46,-3,242,160,-2,243));f(cut,B(326,378,18,326.4,428,136));f(back,B(324,379,19,324.6,427,135));
   f(led,B(-2,-2.6,150.6,96,-1.6,151.6));down(0,96,150,80,-1.9);down(54,158,242,60,-1.9);walls(c.second)}
- if(key==='green'){const[l1,l2]=plants();parapet(b,'low',c,[F0,...REST]);band(c.main,136,150,3);soffit(wood);edgeLed(134.8);
+ if(key==='green'){const bl=[],wall=[];parapet(b,'low',c,[F0,...REST]);band(c.main,136,150,3);soffit(wood);edgeLed(134.8);
   // planters
   f(c.main,B(210,-4,147,326,12,170),B(314,12,147,328,250,170),B(0,-4,147,54,10,170));parapet(b,'fless',c,[['x',324,-1,250,492]]);f(glass,B(212,13,170,312,13.6,192),B(312.4,13,170,313,250,192));f(met,B(212,12.6,192,313,14,193),B(312,13,192,313.4,250,193));
-  let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;for(let x=214;x<326;x+=6.5)f(R()<.5?l1:l2,fluff(x,4,172+R()*3,7+R()*4,x));for(let y=16;y<250;y+=7)f(R()<.5?l1:l2,fluff(321,y,172+R()*3,7+R()*4,y));for(let x=4;x<52;x+=7)f(R()<.5?l1:l2,fluff(x,3,172,7+R()*3,x));
-  for(let x=218;x<322;x+=15)for(let i=0;i<3;i++)f(i%2?l1:l2,fluff(x+R()*8,-5,166-i*7,4.6-i,x+i));
+  let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;for(let x=214;x<326;x+=6.5)bl.push([x,4,172+R()*3,7+R()*4]);for(let y=16;y<250;y+=7)bl.push([321,y,172+R()*3,7+R()*4]);for(let x=4;x<52;x+=7)bl.push([x,3,172,7+R()*3]);
+  for(let x=218;x<322;x+=15)for(let i=0;i<3;i++)bl.push([x+R()*8,-5,166-i*7,4.6-i]);
   // living wall
-  f(met,B(166,-3,0,244,0,3),B(166,-3,0,168,0,252),B(242,-3,0,244,4,252),B(166,-3,250,244,4,252));f(l1,B(168,-1.4,3,242,-.4,250));f(c.main,B(210,0,150,244,4,250));for(let z=9;z<248;z+=10)for(let x=172;x<241;x+=9.5)f(R()<.5?l1:l2,fluff(x+R()*3,-1.5,z+R()*4,6+R()*2.2,x*z));
-  clad(c.accent,54,150,166,243,1.8);clad(c.main,0,0,166,150,1);slot(90,158,150,238);jamb();for(let z=74;z<131;z+=5.4)f(c.accent,B(102,0,z,162,2.4,z+3.2));roofPlate(c.main,40,250,100,252,7);f(led,B(48,-3,251,166,-2,252),B(164.6,-3.4,3,165.8,-2.2,250));down(54,164,251,80,-2);down(168,242,250,90,-1.5);up(0,98,0,80,-1.4);rside(c.accent,380,424);walls(c.main)}
+  f(met,B(166,-3,0,244,0,3),B(166,-3,0,168,0,252),B(242,-3,0,244,4,252),B(166,-3,250,244,4,252));f(finish('leafy','#4b6a31',false),B(168,-1.4,3,242,-.4,250));f(c.main,B(210,0,150,244,4,250));for(let z=9;z<248;z+=10)for(let x=172;x<241;x+=9.5)wall.push([x+R()*3,-1.5,z+R()*4,6+R()*2.2]);
+  clad(c.accent,54,150,166,243,1.8);clad(c.main,0,0,166,150,1);slot(90,158,150,238);jamb();for(let z=74;z<131;z+=5.4)f(c.accent,B(102,0,z,162,2.4,z+3.2));roofPlate(c.main,40,250,100,252,7);f(led,B(48,-3,251,166,-2,252),B(164.6,-3.4,3,165.8,-2.2,250));down(54,164,251,80,-2);down(168,242,250,90,-1.5);up(0,98,0,80,-1.4);rside(c.accent,380,424);walls(c.main);root.add(foliage(bl,1500,3.2),foliage(wall,innerWidth<900?5200:8500,4.4))}
  if(key==='perg'){parapet(b,'low',c,[F0]);parapet(b,'fless',c,[F1,N]);sideLow();soffit(c.accent);edgeLed(134.8);
   band(c.main,136,154,5);clad(c.second,-2,0,98,196,3);f(c.second,B(-2,0,147,8,50,196));clad(c.main,98,0,246,136,1);clad(c.second,196,0,246,136,2.6);
   f(c.main,B(98,-5,136,252,10,156),B(98,-5,136,110,0,252),B(98,-5,240,222,90,252));clad(c.accent,110,156,210,240,2);f(c.accent,B(210,-2,156,216,84,240));slot(112,162,150,236,2);jamb();hfins(met,102,162,75,131,5.6,1.2,-1,1);
   for(const[x,y]of[[320,5],[320,150],[222,150]])f(c.accent,B(x-2.5,y-2.5,147,x+2.5,y+2.5,240));f(c.accent,B(316.5,-4,238,323,160,246),B(218,-4,238,224,160,246));for(let y=0;y<158;y+=10)f(c.accent,B(212,y,244,334,y+2.2,251));f(c.accent,B(212,-4,240,334,-1.5,248));
   f(led,B(98,-4.4,134.8,246,-3,136),B(110,-4,238.8,210,-3,240),B(222,6,236.8,318,7,238));down(98,196,135,90,-1.4);down(196,246,135,90,-2.8);down(111,209,239,60,-2.2);up(0,96,0,90,-3.2);rside(c.second,380,424);rside(c.accent,196,234);walls(c.second);
-  const[l1,l2]=plants();for(const[x,y]of[[236,140],[300,140]]){f(c.trim,B(x-9,y-6,147,x+9,y+6,164));for(let i=0;i<4;i++)f(i%2?l1:l2,fluff(x-6+i*4,y,170+i%2*5,7,i))}}
+  const bl=[];for(const[x,y]of[[236,140],[300,140]]){f(c.trim,B(x-9,y-6,147,x+9,y+6,164));for(let i=0;i<4;i++)bl.push([x-6+i*4,y,170+i%2*5,8]);root.add(foliage(bl.splice(0),260,3.6))}}
  if(key==='conc'){parapet(b,'low',c,[F0]);parapet(b,'rods',c,[F1,N]);sideLow();band(c.main,136,150,2);soffit(wood);edgeLed(134.8);clad(c.main,0,0,246,150,1);clad(c.main,54,150,210,243,1);
   const J=[[84,-5,54,90,2,146],[176,-5,54,182,2,146],[84,-5,140,182,2,146],[84,-5,54,182,2,60]];for(const q of J)f(c.accent,B(...q));clad(c.accent,90,60,176,140,1.6);jamb();fins(met,104,162,72,132,4.2);
   f(dg,B(150,-1.8,156,212,0,238),B(210,0,156,211.8,64,238));clad(dg,90,156,150,238,1.8);for(const x of[90,120,150,180])f(met,B(x-.6,-3,154,x+.6,-1,240));for(const y of[20,42,64])f(met,B(211,y-.6,154,213,y+.6,240));f(met,B(89,-3,238,213,-1,240),B(89,-3,154,213,-1,156),B(211,-3,238,213,65,240),B(211,-3,154,213,65,156),B(211.4,-3,154,213.2,-1.2,240));

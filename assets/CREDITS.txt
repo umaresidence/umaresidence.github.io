@@ -1,0 +1,3 @@
+Furniture, plants and surface photographs: Poly Haven (polyhaven.com), CC0 1.0 public domain.
+Ambient shading: N8AO, see lib/n8ao-LICENSE.txt.
+3D engine: three.js, MIT licence.
