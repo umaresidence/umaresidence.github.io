@@ -16,7 +16,7 @@ import {inPoly} from './house.js';
 import {relight} from './arrange.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const prog=async(p,t)=>{$('lb').style.width=p+'%';if(t)$('lt').textContent=t;await new Promise(r=>setTimeout(r,20))};
+const LOAD=window.LOADER,prog=async(p,next)=>{LOAD.to(p/100,next/100);await new Promise(r=>setTimeout(r,20))};
 // ---------- what the person has chosen
 const fresh=()=>({v:1,surf:{},furn:{},style:'portal',scheme:0,own:null,by:'',note:'',pal:{},e:2,fc:true,items:true,cur:true,light:'day',move:{}});
 let S=fresh();
@@ -28,7 +28,7 @@ let undo=[],redo=[];
 const keep=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift();redo=[]};
 const saveNow=()=>store.set('now',S);
 // ---------- scene
-await prog(12);
+await prog(26,31);
 const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
 ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.6:2));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;$('v').append(ren.domElement);setAniso(Math.min(8,ren.capabilities.getMaxAnisotropy()));
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.05,420);
@@ -37,9 +37,9 @@ const U=.0254,root=new THREE.Group();root.rotation.x=-Math.PI/2;root.scale.setSc
 const w3=(x,y,z)=>new THREE.Vector3(x*U,z*U,-y*U);
 // photos, furniture, skies and the saved light
 const FINE=!touch,tl=new THREE.TextureLoader(),bin=n=>fetch('assets/'+n).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-const skyTex={};const[saved]=await Promise.all([bin('points.bin'),loadModels(FINE?'hi':'lo',p=>{$('lb').style.width=12+p*30+'%'}),...['day','eve','night'].map(async k=>{const t=await tl.loadAsync(`assets/sky-${k}.jpg`);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;skyTex[k]=t})]);
+const skyTex={};const[saved]=await Promise.all([bin('points.bin'),loadModels(FINE?'hi':'lo',p=>LOAD.to(.26+p*.3,.32+p*.3)),...['day','eve','night'].map(async k=>{const t=await tl.loadAsync(`assets/sky-${k}.jpg`);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;skyTex[k]=t})]);
 const lightTex={};await Promise.all(['day','night','day-empty','night-empty'].map(async k=>{const t=await tl.loadAsync(`assets/light-${k}.webp`).catch(()=>null);if(t){t.flipY=false;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}lightTex[k]=t}));
-await prog(48,'Raising walls and laying floors');
+await prog(58,77);
 const G=H.build(root);const rects=pack([...H.surf.values()].flat());points(H.baked,saved);H.split(G.furniture);
 const el=new THREE.Group();G.roof.add(el);
 const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;sun.shadow.mapSize.setScalar(touch?2048:4096);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:60});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun,sun.target);sun.target.position.copy(w3(160,310,0));
@@ -251,6 +251,6 @@ async function make(name,build){if(busy)return;busy=true;stopTour();const box=$(
 const pdf=()=>make('Uma Residence builder file.pdf',buildPDF);
 const book=k=>make(k==='one'?`Uma Residence ${STYLES[S.style].n}.pdf`:'Uma Residence all elevations.pdf',say=>buildBook(k,say));
 // ---------- start
-await prog(70,'Painting and furnishing');
-const begin=d=>{const o=d&&d.v?d:store.get('now');S=tidy(o);if(o&&!o.e&&OLD[S.style]){S.style='portal';S.scheme=0;S.own=null}if(innerWidth<=900)shut(true);apply();cam.fov=innerWidth<innerHeight?55:45;const v=VIEWS.Corner;cam.position.copy(w3(1000,-700,420));orb.target.copy(w3(...v[1]));size();bar();flyTo(...v);ren.compile(scene,cam);window.ready=true;$('load').remove();hint(touch?'Drag to turn the house. Tap Walk inside to enter.':'Drag to turn the house. Click Walk inside to enter.');requestAnimationFrame(step)};
-await prog(95);begin();
+await prog(80,93);
+const begin=d=>{const o=d&&d.v?d:store.get('now');S=tidy(o);if(o&&!o.e&&OLD[S.style]){S.style='portal';S.scheme=0;S.own=null}if(innerWidth<=900)shut(true);apply();cam.fov=innerWidth<innerHeight?55:45;const v=VIEWS.Corner;cam.position.copy(w3(1000,-700,420));orb.target.copy(w3(...v[1]));size();bar();flyTo(...v);ren.compile(scene,cam);window.ready=true;LOAD.done();hint(touch?'Drag to turn the house. Tap Walk inside to enter.':'Drag to turn the house. Click Walk inside to enter.');requestAnimationFrame(step)};
+await prog(95,98);begin();
